@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cattle Info - Cow Breed Classifier</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Roboto+Slab:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2c3e50; /* Dark Slate Blue */
+            --secondary-color: #3498db; /* Bright Blue */
+            --card-background: #ffffff;
+            --text-color: #333333;
+            --button-hover: #2980b9;
+            --background-color: #f4f7f6; /* Light neutral background */
+            --header-height: 75px;
+        }
+
+        html {
+            height: 100%;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            color: var(--text-color);
+            background-color: var(--background-color);
+            padding-top: var(--header-height);
+            box-sizing: border-box;
+            overflow: hidden;
+        }
+
+        /* Header Styling */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: var(--header-height);
+            background-color: #ffffff; /* Cleaner white background */
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            padding: 0 5%;
+            box-sizing: border-box;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .header-main-title {
+            font-family: 'Roboto Slab', serif;
+            font-size: 2.2em;
+            color: var(--primary-color);
+            margin: 0;
+        }
+        
+        /* Main content wrapper */
+        .main-content {
+            display: flex;
+            width: 100%;
+            height: calc(100vh - var(--header-height));
+        }
+
+        /* --- REDESIGNED LEFT SECTION --- */
+        .left-section {
+            flex: 0 0 30%; 
+            padding: 50px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            border-right: 1px solid #e0e0e0;
+            box-sizing: border-box;
+        }
+
+        .left-section .content-wrapper {
+            max-width: 450px;
+            margin: 0 auto;
+        }
+
+        .left-section h1 {
+            font-family: 'Roboto Slab', serif;
+            font-size: 2.6em;
+            margin-bottom: 25px;
+            color: var(--primary-color);
+            line-height: 1.2;
+        }
+        
+        .feature-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 25px;
+        }
+
+        .feature-icon {
+            flex-shrink: 0;
+            width: 40px;
+            height: 40px;
+            margin-right: 20px;
+            background-color: #eaf5ff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--secondary-color);
+        }
+        
+        .feature-icon svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        .feature-text h3 {
+            margin: 0 0 5px 0;
+            font-size: 1.1em;
+            color: var(--primary-color);
+        }
+        
+        .feature-text p {
+            margin: 0;
+            font-size: 0.95em;
+            line-height: 1.6;
+            color: #555;
+        }
+
+
+        /* --- RIGHT SECTION --- */
+        .right-section {
+            flex: 1; /* Grows to fill remaining 70% */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            background-image: url('/static/images/pic.jpg');
+            background-size: cover;
+            background-position: center;
+        }
+        
+        .right-section::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1;
+        }
+
+        .classifier-box {
+            text-align: center;
+            background-color: var(--card-background);
+            padding: 30px 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            max-width: 450px;
+            width: 90%;
+            position: relative;
+            z-index: 2;
+        }
+
+        .header-title {
+            font-family: 'Roboto Slab', serif;
+            font-size: 2em;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .header-subtitle {
+            font-size: 1em;
+            color: #7f8c8d;
+            margin-bottom: 30px;
+        }
+
+        .button-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .action-button {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 20px;
+            font-size: 1em;
+            font-weight: 600;
+            color: white;
+            background-color: var(--secondary-color);
+            border: none;
+            border-radius: 8px;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+
+        .action-button:hover {
+            background-color: var(--button-hover);
+            transform: translateY(-3px);
+        }
+
+        .action-button svg {
+            margin-right: 10px;
+            width: 22px;
+            height: 22px;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 900px) {
+            body {
+                overflow: auto;
+            }
+            .main-content {
+                flex-direction: column;
+                height: auto;
+            }
+            .left-section {
+                flex: 1; 
+                border-right: none;
+                border-bottom: 1px solid #e0e0e0;
+                text-align: center;
+                padding: 40px 20px;
+            }
+            .feature-item {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+            .feature-icon {
+                margin-right: 0;
+                margin-bottom: 15px;
+            }
+            .right-section {
+                flex: 1;
+                padding: 60px 0;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    
+    <header class="header">
+        <h1 class="header-main-title">PashuLog</h1>
+    </header>
+
+    <main class="main-content">
+        <!-- Redesigned Left Section -->
+        <div class="left-section">
+            <div class="content-wrapper">
+                <h1>Unlock Insights into Cattle Breeds</h1>
+                <ul class="feature-list">
+                    <li class="feature-item">
+                        <div class="feature-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456zM16.898 20.572L16.5 21.75l-.398-1.178a3.375 3.375 0 00-2.924-2.924l-1.178-.398 1.178-.398a3.375 3.375 0 002.924-2.924l.398-1.178.398 1.178a3.375 3.375 0 002.924 2.924l1.178.398-1.178.398a3.375 3.375 0 00-2.924 2.924z" /></svg>
+                        </div>
+                        <div class="feature-text">
+                            <h3>Instant Classification</h3>
+                            <p>Utilize our advanced AI to identify cattle breeds from an image in seconds.</p>
+                        </div>
+                    </li>
+                    <li class="feature-item">
+                        <div class="feature-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75a2.25 2.25 0 00-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3" /></svg>
+                        </div>
+                        <div class="feature-text">
+                            <h3>Mobile Friendly</h3>
+                            <p>Access our tool anywhere, anytime. Use your device's camera for on-the-spot analysis.</p>
+                        </div>
+                    </li>
+                    <li class="feature-item">
+                        <div class="feature-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z" /></svg>
+                        </div>
+                        <div class="feature-text">
+                            <h3>For Professionals & Enthusiasts</h3>
+                            <p>An essential tool for field workers, veterinarians, and anyone passionate about cattle.</p>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Right Section -->
+        <div class="right-section">
+            <div class="classifier-box">
+                <h1 class="header-title">Cow Breed Classifier</h1>
+                <p class="header-subtitle">Get started by choosing an option below.</p>
+                
+                <div class="button-container">
+                    <a href="/upload" class="action-button">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-1.316-9L12 3m0 0l4.5 4.5M12 3v13.5" /></svg>
+                        Upload Image
+                    </a>
+                    
+                    <a href="/camera" class="action-button">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.776 48.776 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" /><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zM18.75 10.5h.008v.008h-.008V10.5z" /></svg>
+                        Open Camera
+                    </a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+</body>
+</html>
+

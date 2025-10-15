@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cattle Breed AI Identifier</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+        }
+        .hidden-file-input {
+            width: 0.1px; height: 0.1px; opacity: 0;
+            overflow: hidden; position: absolute; z-index: -1;
+        }
+        #main-card {
+            transition: all 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .progress-circle {
+            transition: stroke-dashoffset 0.5s ease-in-out;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+        .drag-over {
+            border-style: solid;
+            border-color: #c084fc; /* purple-400 */
+            background-color: rgba(192, 132, 252, 0.1);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-indigo-200 via-purple-200 to-pink-200 text-gray-800 flex items-center justify-center min-h-screen p-4">
+
+    <div id="main-card" class="w-full max-w-xl bg-white/60 backdrop-blur-2xl rounded-2xl shadow-2xl border border-purple-200 overflow-hidden">
+        <div id="card-content" class="grid grid-cols-1">
+            
+            <!-- UPLOAD PANEL -->
+            <div class="p-8 text-center flex flex-col justify-center items-center">
+                <h1 class="text-3xl lg:text-4xl p-2 font-bold text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 mb-2">
+                    PashuLog
+                </h1>
+                <p class="text-gray-600 mb-6">Identify your cattle from a single photo.</p>
+                
+                <div class="w-full max-w-md">
+                    <label id="drop-zone" for="file-upload" class="w-full h-56 mb-4 flex flex-col items-center justify-center p-4 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-purple-400 hover:bg-white/70 transition-all duration-300">
+                        <i class="fas fa-cloud-arrow-up text-5xl text-gray-400 mb-3"></i>
+                        <p class="text-lg text-gray-500">Drag & drop or <span class="font-semibold text-purple-600">browse</span></p>
+                        <p class="text-sm text-gray-400 mt-1">PNG, JPG, JPEG supported</p>
+                    </label>
+                </div>
+
+                <input type="file" id="file-upload" class="hidden-file-input" accept="image/*">
+            </div>
+
+            <!-- RESULTS PANEL -->
+            <div id="results-panel" class="hidden p-8 flex-col justify-center items-center text-center bg-white/20">
+                <div id="image-preview-container" class="w-full h-56 md:h-64 mb-6 rounded-lg bg-gray-100 flex items-center justify-center overflow-hidden border border-gray-200 shadow-inner">
+                    <!-- ✅ FIX IS HERE: Removed 'w-full' to correctly handle portrait images -->
+                    <img id="image-preview" src="" alt="Image Preview" class="hidden h-full object-cover">
+                </div>
+                
+                <div id="loading-spinner" class="hidden flex-col items-center justify-center">
+                    <i class="fas fa-spinner fa-spin text-4xl text-indigo-500 mb-4"></i>
+                    <h3 class="text-lg font-semibold text-gray-700 animate-pulse">Analyzing Image...</h3>
+                </div>
+
+                <div id="results-content" class="hidden w-full flex flex-col items-center">
+                    <h3 class="text-base font-medium text-gray-500">Predicted Breed</h3>
+                    <p id="breed-name" class="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 mb-4"></p>
+                    
+                    <div class="relative w-28 h-28">
+                        <svg class="w-full h-full" viewBox="0 0 36 36">
+                            <path class="text-pink-200" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="3.5" />
+                            <path id="confidence-circle" class="text-purple-500 progress-circle" stroke-linecap="round" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="3.5" stroke-dasharray="100, 100" />
+                        </svg>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <span id="confidence-score" class="text-2xl font-bold text-gray-800"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+    // --- Get all the DOM elements ---
+    const mainCard = document.getElementById('main-card');
+    const cardContent = document.getElementById('card-content');
+    const resultsPanel = document.getElementById('results-panel');
+    const dropZone = document.getElementById('drop-zone');
+    
+    const fileUpload = document.getElementById('file-upload');
+    const imagePreview = document.getElementById('image-preview');
+
+    const loadingSpinner = document.getElementById('loading-spinner');
+    const resultsContent = document.getElementById('results-content');
+    const breedName = document.getElementById('breed-name');
+    const confidenceScore = document.getElementById('confidence-score');
+    const confidenceCircle = document.getElementById('confidence-circle');
+
+    // --- Main function to handle the file and call the backend ---
+    const handleFile = (file) => {
+        if (!file || !file.type.startsWith('image/')) {
+            console.error("Invalid file type.");
+            return;
+        }
+        
+        // 1. Trigger the UI transition
+        mainCard.classList.remove('max-w-xl');
+        mainCard.classList.add('max-w-5xl');
+        cardContent.classList.add('md:grid-cols-2');
+        resultsPanel.classList.remove('hidden');
+        resultsPanel.classList.add('flex');
+
+        // 2. Show the image preview and loading spinner
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            imagePreview.src = e.target.result;
+            imagePreview.classList.remove('hidden');
+            
+            // Hide previous results and show spinner
+            resultsContent.classList.add('hidden');
+            resultsContent.classList.remove('animate-fade-in');
+            loadingSpinner.classList.remove('hidden');
+            loadingSpinner.classList.add('flex');
+        };
+        reader.readAsDataURL(file);
+
+        // 3. Send the file to the backend
+        const formData = new FormData();
+        formData.append("file", file);
+
+        fetch("/upload", { 
+            method: "POST", 
+            body: formData 
+        })
+        .then(res => {
+            if (!res.ok) {
+                throw new Error(`Server responded with status: ${res.status}`);
+            }
+            return res.json();
+        })
+        .then(data => {
+            if (data.breed && data.accuracy) {
+                // 4. Show the results from the backend
+                showResults(data.breed, data.accuracy);
+            } else {
+                throw new Error("Invalid response from server.");
+            }
+        })
+        .catch(err => {
+            console.error("Upload failed", err);
+            // Show an error message in the UI
+            showResults("Error", 0);
+            breedName.textContent = "Prediction Failed";
+        });
+    };
+
+    // --- Function to update the UI with prediction results ---
+    const showResults = (breed, score) => {
+        // Hide spinner and show the results content with an animation
+        loadingSpinner.classList.add('hidden');
+        loadingSpinner.classList.remove('flex');
+        resultsContent.classList.remove('hidden');
+        resultsContent.classList.add('animate-fade-in');
+
+        // Populate the data
+        const accuracy = parseFloat(score).toFixed(0);
+        breedName.textContent = breed;
+        confidenceScore.textContent = `${accuracy}%`;
+        
+        // Update the circular progress bar
+        const circumference = 2 * Math.PI * 15.9155;
+        const offset = circumference - (accuracy / 100) * circumference;
+        confidenceCircle.style.strokeDashoffset = offset;
+    };
+
+    // --- Event Listeners ---
+    fileUpload.addEventListener('change', (e) => handleFile(e.target.files[0]));
+
+    // Drag and Drop Listeners
+    dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.classList.add('drag-over');
+    });
+
+    dropZone.addEventListener('dragleave', () => {
+        dropZone.classList.remove('drag-over');
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('drag-over');
+        if (e.dataTransfer.files.length) {
+            handleFile(e.dataTransfer.files[0]);
+        }
+    });
+</script>
+
+</body>
+</html>
+
